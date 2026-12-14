@@ -6,7 +6,9 @@ import express, {
 import cors from "cors";
 
 import logger from './middleware/logger.middleware';
+import { profilesRouter } from './modules/profiles/profile.route';
 import { authRouter } from './modules/auth/auth.route';
+import globalErrorHandler from './middleware/globalErrorHandler';
 
 const app: Application = express();
 const corsOptions = {
@@ -21,6 +23,7 @@ app.use(express.urlencoded({ extended: true }));
 app.use(logger);
 
 app.use("/api/v1/auth", authRouter)
+app.use("/api/v1/profiles", profilesRouter)
 
 app.get("/", (req: Request, res: Response) => {
     res.status(200).json({
@@ -29,5 +32,7 @@ app.get("/", (req: Request, res: Response) => {
         author: "Pz"
     })
 });
+
+app.use(globalErrorHandler);
 
 export default app;

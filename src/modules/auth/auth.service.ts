@@ -5,14 +5,14 @@ import { pool } from "../../config/db";
 import config from '../../config/env';
 
 const signupUserIntoDB = async (payload: IUser) => {
-    const { name, email, password } = payload;
+    const { name, email, password, role } = payload;
     const hashPassword = await bcrypt.hash(password, 10);
 
     const result = await pool.query(`
-        INSERT INTO users (name, email, password)
-        VALUES ($1, $2, $3)
+        INSERT INTO users (name, email, password, role)
+        VALUES ($1, $2, $3, COALESCE($4, 'user'))
         RETURNING *
-    `, [name, email.trim().toLocaleLowerCase(), hashPassword]);
+    `, [name, email.trim().toLocaleLowerCase(), hashPassword, role]);
 
     delete result.rows[0].password
     return result;
@@ -49,7 +49,7 @@ const loginUserFromDB = async (payload: { email: string, password: string }) => 
         id: user.rows[0].id,
         name: user.rows[0].name,
         email: user.rows[0].email,
-        is_active: user.rows[0].is_active
+        role: user.rows[0].role
     };
     
     delete user.rows[0].password;

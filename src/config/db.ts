@@ -15,6 +15,7 @@ export const initDB = async () => {
                 email VARCHAR(100) UNIQUE NOT NULL,
                 password VARCHAR(255) NOT NULL,
                 is_active BOOLEAN DEFAULT true,
+                role VARCHAR(50) DEFAULT 'user' CHECK (role IN ('user', 'admin')),
 
                 created_at TIMESTAMP DEFAULT NOW(),
                 updated_at TIMESTAMP DEFAULT NOW()
