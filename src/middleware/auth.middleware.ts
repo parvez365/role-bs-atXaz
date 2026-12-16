@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
-import jwt, {type JwtPayload } from "jsonwebtoken";
+import jwt from 'jsonwebtoken';
+import type { JwtPayload } from "jsonwebtoken";
 import config from '../config/env';
 import { pool } from '../config/db';
 import type { Role } from "../types/role.type";
@@ -7,16 +8,15 @@ import type { Role } from "../types/role.type";
 const authMiddleware = (...roles: Role[]) => {
     return async (req: Request, res: Response, next: NextFunction) => {
         try {
-            const authHeader = req.headers.authorization;
-            if (!authHeader) {
+            const token = req.headers.authorization;
+            if (!token) {
                 return res.status(401).json({
                     success: false,
                     message: "Authorization header is missing !"
                 });
             };
-            const token = authHeader.split(" ")[1];
 
-            const decodedToken = jwt.verify(token, config.jwtSecret) as JwtPayload;
+            const decodedToken = jwt.verify(token, config.jwtAccessSecret) as JwtPayload;
 
             const user = await pool.query(`
                 SELECT * FROM users
@@ -37,7 +37,7 @@ const authMiddleware = (...roles: Role[]) => {
                 });
             }
 
-            if (roles.length && roles.includes(user.rows[0].role)) {
+            if (roles.length && !roles.includes(user.rows[0].role)) {
                 res.status(403).json({
                     success: false,
                     message: "You are not authorized to access this resource !"
@@ -47,7 +47,7 @@ const authMiddleware = (...roles: Role[]) => {
             req.user = decodedToken;
             next()
         } catch (error) {
-            next(error);    
+            next(error);
         }
     }
 };

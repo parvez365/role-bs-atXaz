@@ -10,7 +10,7 @@ const signupUserIntoDB = async (payload: IUser) => {
 
     const result = await pool.query(`
         INSERT INTO users (name, email, password, role)
-        VALUES ($1, $2, $3, COALESCE($4, 'user'))
+        VALUES ($1, $2, $3, COALESCE($4, 'agent'))
         RETURNING *
     `, [name, email.trim().toLocaleLowerCase(), hashPassword, role]);
 
@@ -51,13 +51,45 @@ const loginUserFromDB = async (payload: { email: string, password: string }) => 
         email: user.rows[0].email,
         role: user.rows[0].role
     };
-    
+
     delete user.rows[0].password;
-    const token = jwt.sign(jwtPayload, config.jwtSecret, { expiresIn: '1h' });
-    return { token, user: user.rows[0] };
+
+    const accessToken = jwt.sign(jwtPayload, config.jwtAccessSecret, { expiresIn: '1h' });
+    const refreshToken = jwt.sign(jwtPayload, config.jwtRefreshSecret, { expiresIn: '7d' });
+
+    return { accessToken, refreshToken, user: user.rows[0] };
+};
+
+const generateTokenFromDB = async (refreshToken: string) => {
+    const decoded = jwt.verify(refreshToken, config.jwtRefreshSecret) as { id: number };
+    const user = await pool.query(`
+        SELECT * FROM users
+        WHERE id = $1
+    `, [decoded.id]);
+
+    if (user.rows.length === 0) {
+        const err: any = new Error("Invalid refresh token !");
+        err.status = 401;
+        throw err;
+    }
+
+    const jwtPayload = {
+        id: user.rows[0].id,
+        name: user.rows[0].name,
+        email: user.rows[0].email,
+        role: user.rows[0].role
+    };
+
+    delete user.rows[0].password;
+
+    const accessToken = jwt.sign(jwtPayload, config.jwtAccessSecret, { expiresIn: '1h' });
+    const newRefreshToken = jwt.sign(jwtPayload, config.jwtRefreshSecret, { expiresIn: '7d' });
+
+    return { accessToken, refreshToken: newRefreshToken, user: user.rows[0] };
 };
 
 export const authService = {
     signupUserIntoDB,
-    loginUserFromDB
+    loginUserFromDB,
+    generateTokenFromDB
 }

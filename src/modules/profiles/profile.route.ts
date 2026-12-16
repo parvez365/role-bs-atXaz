@@ -1,8 +1,9 @@
 import { Router } from "express";
-import authrzMiddleware from '../../middleware/auth.middleware';
 import { UserRole } from "../../types/role.type";
+import { profileController } from './profile.controller';
+import authMiddleware from "../../middleware/auth.middleware";
 
 const router = Router();
-      router.post("/", authrzMiddleware(UserRole.admin))
+      router.post("/", authMiddleware(UserRole.admin), profileController.createProfile);
 
 export const profilesRouter = router;
