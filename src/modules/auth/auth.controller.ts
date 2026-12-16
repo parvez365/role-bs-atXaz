@@ -50,12 +50,11 @@ const loginUser = async (req: Request, res: Response) => {
 
 const generateToken = async (req: Request, res: Response) => {
     try {
-        const refreshToken = req.cookies.refreshToken;
-        const result = await authService.generateTokenFromDB(refreshToken)
+        const result = await authService.generateTokenFromDB(req.cookies.refreshToken)
 
         res.status(200).json({
             success: true,
-            message: "Token refreshed successfully !",
+            message: "Access token generated successfully !",
             data: result
         })
     } catch (error: any) {

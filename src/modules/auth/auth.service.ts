@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import jwt, { type JwtPayload } from "jsonwebtoken";
 import type { IUser } from "./auth.interface";
 import { pool } from "../../config/db";
 import config from '../../config/env';
@@ -61,14 +61,25 @@ const loginUserFromDB = async (payload: { email: string, password: string }) => 
 };
 
 const generateTokenFromDB = async (refreshToken: string) => {
-    const decoded = jwt.verify(refreshToken, config.jwtRefreshSecret) as { id: number };
+    if (!refreshToken) {
+        const err: any = new Error("Authorization header is missing !");
+        err.status = 401;
+        throw err;
+    };
+    const decoded = jwt.verify(refreshToken, config.jwtRefreshSecret) as JwtPayload;
     const user = await pool.query(`
         SELECT * FROM users
-        WHERE id = $1
-    `, [decoded.id]);
+        WHERE email = $1
+    `, [decoded.email]);
 
     if (user.rows.length === 0) {
         const err: any = new Error("Invalid refresh token !");
+        err.status = 401;
+        throw err;
+    }
+
+    if (!user.rows[0].is_active) {
+        const err: any = new Error("Account is inactive !");
         err.status = 401;
         throw err;
     }
@@ -85,7 +96,7 @@ const generateTokenFromDB = async (refreshToken: string) => {
     const accessToken = jwt.sign(jwtPayload, config.jwtAccessSecret, { expiresIn: '1h' });
     const newRefreshToken = jwt.sign(jwtPayload, config.jwtRefreshSecret, { expiresIn: '7d' });
 
-    return { accessToken, refreshToken: newRefreshToken, user: user.rows[0] };
+    return { accessToken, newRefreshToken: newRefreshToken, user: user.rows[0] };
 };
 
 export const authService = {

@@ -1,9 +1,6 @@
-import express, {
-    type Application,
-    type Request,
-    type Response
-} from "express";
+import express, { type Application, type Request, type Response} from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 import logger from './middleware/logger.middleware';
 import { profilesRouter } from './modules/profiles/profile.route';
@@ -17,6 +14,7 @@ const corsOptions = {
 }
 
 app.use(cors(corsOptions));
+app.use(cookieParser());
 app.use(express.text());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -29,7 +27,7 @@ app.get("/", (req: Request, res: Response) => {
     res.status(200).json({
         success: true,
         message: "This is root route !",
-        author: "Pz"
+        author: "pz"
     })
 });
 
