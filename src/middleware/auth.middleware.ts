@@ -1,6 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
-import jwt from 'jsonwebtoken';
-import type { JwtPayload } from "jsonwebtoken";
+import jwt, { type JwtPayload } from 'jsonwebtoken';
 import config from '../config/env';
 import { pool } from '../config/db';
 import type { Role } from "../types/role.type";
@@ -38,7 +37,7 @@ const authMiddleware = (...roles: Role[]) => {
             }
 
             if (roles.length && !roles.includes(user.rows[0].role)) {
-                res.status(403).json({
+                return res.status(403).json({
                     success: false,
                     message: "You are not authorized to access this resource !"
                 });

@@ -20,12 +20,11 @@ const signupUser = async (req: Request, res: Response) => {
     }
 };
 
-const loginUser = async (req: Request, res: Response) => {
+const signinUser = async (req: Request, res: Response) => {
     try {
-        const result = await authService.loginUserFromDB(req.body)
+        const result = await authService.signinUserFromDB(req.body)
 
-        const {refreshToken} = result
-        res.cookie("refreshToken", refreshToken, {
+        res.cookie("refreshToken", result.refreshToken, {
             secure: false,
             httpOnly: true,
             sameSite: "lax",
@@ -36,7 +35,7 @@ const loginUser = async (req: Request, res: Response) => {
 
         res.status(200).json({
             success: true,
-            message: "Login successful !",
+            message: "Sign In successful !",
             data: result
         })
     } catch (error: any) {
@@ -68,6 +67,6 @@ const generateToken = async (req: Request, res: Response) => {
 
 export const authController = {
     signupUser,
-    loginUser,
+    signinUser,
     generateToken
 }

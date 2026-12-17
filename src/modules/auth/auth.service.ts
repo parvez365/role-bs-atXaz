@@ -18,7 +18,7 @@ const signupUserIntoDB = async (payload: IUser) => {
     return result;
 };
 
-const loginUserFromDB = async (payload: { email: string, password: string }) => {
+const signinUserFromDB = async (payload: { email: string, password: string }) => {
     const { email, password } = payload;
 
     const user = await pool.query(`
@@ -101,6 +101,6 @@ const generateTokenFromDB = async (refreshToken: string) => {
 
 export const authService = {
     signupUserIntoDB,
-    loginUserFromDB,
+    signinUserFromDB,
     generateTokenFromDB
 }

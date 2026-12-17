@@ -1,14 +1,16 @@
 {
-  "name": "role-bs-atXaz",
+  "name": "role-bs-atNaz",
   "version": "1.0.0",
   "description": "Role Based Access Control (RBAC) system for Node.js applications.",
   "main": "server.ts",
   "scripts": {
     "dev": "tsx watch ./src/server.ts",
+    "start": "node dist/server.js",
+    "build": "tsup",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
-  "author": "Pz",
+  "author": "pz",
   "license": "ISC",
   "type": "module",
   "devDependencies": {
@@ -28,6 +30,7 @@
     "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
     "pg": "^8.23.1",
+    "tsup": "^9.0.0",
     "tsx": "^4.23.15"
   }
 }
